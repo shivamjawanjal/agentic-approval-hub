@@ -1,0 +1,16 @@
+{
+  "name": "agentic-approval-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Human-in-the-loop approval hub for local AI agents",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test",
+    "seed": "npm --prefix backend run seed",
+    "demo": "npm --prefix backend run demo"
+  }
+}

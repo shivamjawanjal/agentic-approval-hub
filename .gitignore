@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+frontend/node_modules/
+
+# build output
+frontend/dist/
+frontend/*.tsbuildinfo
+backend/data/
+
+# local secrets / generated demo credentials
+.env
+.env.local
+backend/.env
+scripts/.demo-agent.json
+backend/scripts/.demo-agent.json
+
+# logs
+*.log
+npm-debug.log*
