@@ -10,7 +10,7 @@ which tool, and how it was verified**. It also documents the AI that runs *insid
 | Human owner | Project author (provided the specification, stack choices, demo data and acceptance criteria) |
 | Coding assistant | OpenCode coding agent (model: Big Pickle, provider: OpenCode) |
 | Session date | 2026-12-10 |
-| Scope of AI-generated code | Backend modules 1–5, SQLite schema/repositories, Express app, 12 Jest tests, React console (pages, components, styles), seed/demo scripts, documentation |
+| Scope of AI-generated code | Backend modules 1–5, SQLite schema/repositories, Express app, 12 Jest tests, React console (pages, components, styles), marketing landing page, privacy/terms pages, seed/demo scripts, documentation |
 | Human decisions | Folder location (`D:\AI HUb\agentic-approval-hub`), SQLite behind a repository layer, full end-to-end scope |
 | Secrets | None generated or committed. Demo credentials are created locally at seed time and git-ignored. |
 
@@ -36,7 +36,8 @@ which tool, and how it was verified**. It also documents the AI that runs *insid
 | 8 | Frontend | Mobile-first React command center: queue, task detail with diff/AI brief/timeline, audit ledger. | Vite + Tailwind 4 + Framer Motion app, typed API client, hash router, 6 components, 3 pages. | `npm run build` succeeded (tsc strict + Vite); served by Express and fetched at `/`. |
 | 9 | Demo | Seed data + simulated agent that pauses for approval. | `seed.js`, `demo-hook.js`, `set-telegram-webhook.js`. | Seed created 1 pending / 1 approved / 1 rejected / 1 completed; demo signed ingest worked end-to-end. |
 | 10 | Docs | README, architecture, API spec, AI log. | This file and the two docs. | Cross-checked against code paths and test expectations. |
-| 11 | Visual smoke check | Launch the built console, screenshot desktop + mobile, collect console errors. | `scripts/capture-screenshots.mjs` (Chrome DevTools Protocol, no extra dependencies). | All three routes rendered expected content; **zero console errors**; four PNGs saved to `docs/screenshots/`. |
+| 11 | Visual smoke check | Launch the built console, screenshot desktop + mobile, collect console errors. | `scripts/capture-screenshots.mjs` (Chrome DevTools Protocol, no extra dependencies). | All four routes rendered expected content; **zero console errors**; six PNGs saved to `docs/screenshots/`. |
+| 12 | Landing page | Build a production landing page for the product with explicit style constraints: no gradient blobs, no pill buttons, no emoji, no fake social proof, no em dashes, realistic product UI instead of stock art. | `src/landing/*` primitives and dark console mocks, `src/pages/LandingPage.tsx`, paper/amber theme tokens, Newsreader display font, `public/privacy.html` + `public/terms.html`, custom favicon, per-route document titles. | `tsc -b && vite build` clean; headless pass at 320–1440 px reports zero horizontal overflow, zero missing anchors, zero em dashes in landing copy, 6 px button radius, and legal links resolving 200. |
 
 ## Prompts of note
 
@@ -54,7 +55,9 @@ which tool, and how it was verified**. It also documents the AI that runs *insid
 - All 12 tests were executed locally: `12 passed, 12 total`.
 - The frontend was type-checked and bundled: `tsc -b && vite build` succeeded.
 - The API was started and exercised with real HTTP calls (`/api/health`, `/api/tasks`, `/api/metrics`,
-  `/api/audit-logs`) and served the production console at `/`.
+  `/api/audit-logs`) and served the production landing page and console at `/` and `/#/queue`.
+- The landing page was measured, not eyeballed: headless Chrome reports `scrollWidth === innerWidth` at 320,
+  360, 390, 768, 1024 and 1440 px, no unknown in-page anchors, and no em dash characters in rendered copy.
 - The demo agent performed a signed ingest; its task appeared in the queue with `summaryEngine: fallback` and
   `riskLevel: high`, as expected when no Gemini key is configured.
 - No test result, metric or audit value in this repository is hard-coded to fake a pass; metrics are computed

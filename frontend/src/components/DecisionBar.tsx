@@ -34,7 +34,7 @@ export function DecisionBar({ task, busy, onDecide }: DecisionBarProps) {
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold text-ink">This agent is paused and waiting on you.</p>
           <p className="mt-0.5 text-[11.5px] text-muted">
-            Approving releases the action to the agent. Rejecting aborts it — nothing executes.
+            Approving releases the action to the agent. Rejecting aborts it. Nothing executes.
           </p>
         </div>
         <div className="flex gap-2">

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f4ed" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/legal.css" />
+    <title>Terms &amp; Conditions · Approval Hub</title>
+    <meta
+      name="description"
+      content="Terms for using Approval Hub, a self-hosted approval gate for local AI coding agents."
+    />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <span class="mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.25 19.5 6v6.1c0 4.2-3.1 6.9-7.5 8.65-4.4-1.75-7.5-4.45-7.5-8.65V6L12 3.25Z" stroke="#f0b04a" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="m8.6 12.1 2.3 2.3 4.6-4.9" stroke="#f7f4ed" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          Approval Hub
+        </a>
+        <a class="back" href="/">Back to home</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <span class="kicker">Legal</span>
+        <h1>Terms &amp; Conditions</h1>
+        <p class="updated">Last updated: December 10, 2026</p>
+
+        <p>
+          These terms cover the Approval Hub software in
+          <a href="https://github.com/shivamjawanjal/agentic-approval-hub" rel="noreferrer">its repository</a>.
+          By installing or running it, you agree to them. If you do not agree, do not use the software.
+        </p>
+
+        <h2>What Approval Hub is</h2>
+        <p>
+          Approval Hub is a self-hosted tool that pauses actions proposed by AI agents and records a human
+          decision. It is not a sandbox, a firewall, a backup system or a guarantee that an approved action is
+          safe. It does not execute the action; your agent and your operating system do.
+        </p>
+
+        <h2>Your responsibilities</h2>
+        <ul>
+          <li>Review what the agent is about to do before you approve it.</li>
+          <li>Keep webhook secrets, admin keys and bot tokens out of version control.</li>
+          <li>Run the software on a machine and network you trust, behind access controls you control.</li>
+          <li>Maintain backups of the SQLite database and the audit log if you need them.</li>
+          <li>Follow the terms of any third-party service you enable, including Google Gemini and Telegram.</li>
+        </ul>
+
+        <h2>No warranty</h2>
+        <p>
+          The software is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;, without warranties of any
+          kind, express or implied, including fitness for a particular purpose and non-infringement. Risk scores,
+          summaries and recommendations are heuristics. They can be wrong.
+        </p>
+
+        <h2>Limitation of liability</h2>
+        <p>
+          To the maximum extent permitted by law, the author is not liable for data loss, lost profits, service
+          interruption, or any damage caused by actions you approve, reject or fail to review. You use the
+          software at your own risk.
+        </p>
+
+        <h2>Availability and changes</h2>
+        <p>
+          There is no hosted service and no uptime commitment. The software and these terms may change as the
+          repository changes. The version in the repository at the time you run it is the version these terms
+          apply to.
+        </p>
+
+        <h2>Third-party components</h2>
+        <p>
+          Approval Hub depends on open-source packages and optional APIs. Their licences and terms apply to their
+          parts. Nothing here grants you rights to third-party trademarks or services.
+        </p>
+
+        <h2>Ending use</h2>
+        <p>
+          Stop the application and delete its files to end your use. Sections about warranty, liability and
+          third-party services survive.
+        </p>
+
+        <p class="note">
+          This is a plain-language notice for a developer tool. It is not legal advice. If you deploy Approval Hub
+          for an organisation, have your own counsel review it.
+        </p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <span>© 2026 Approval Hub</span>
+        <span>
+          <a href="/privacy.html">Privacy Policy</a>
+          &nbsp;·&nbsp;
+          <a href="/terms.html">Terms &amp; Conditions</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

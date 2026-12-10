@@ -167,11 +167,18 @@ The same function powers the "Re-summarise" button, which appends another `SUMMA
 
 ## 9. Frontend
 
-Hash-based routing (`#/`, `#/tasks/:id`, `#/audit`) keeps static hosting trivial and works when the SPA is served
-by Express. The API client is typed, stores an optional `x-web-key` in `localStorage`, and raises `ApiError` with
+Hash-based routing (`#/`, `#/queue`, `#/tasks/:id`, `#/audit`) keeps static hosting trivial and works when the SPA is
+served by Express. The empty hash and any unknown path render the marketing landing page; the console lives at
+`#/queue`, so in-page anchors on the landing page (`#security`, `#quickstart`) do not collide with app routes.
+The API client is typed, stores an optional `x-web-key` in `localStorage`, and raises `ApiError` with
 the server's `code`. The dashboard polls tasks + metrics every 10 s; the detail page polls only while the task is
 pending. Mobile-first: single column, sticky bottom navigation, touch-sized approve/reject controls, horizontally
 scrollable filters and diff.
+
+The landing page is a separate visual system from the console: warm paper, graphite ink, burnt amber, a serif
+display face (Newsreader) and static product-UI mocks built from the console's own palette. It has no scroll
+animations and no generated imagery. Legal pages (`/privacy.html`, `/terms.html`) are plain static HTML in
+`frontend/public/` so they work with or without JavaScript.
 
 Key components: `TaskCard` (queue), `DecisionBar` (approve/reject + note), `DiffViewer` (unified diff parser with
 old/new line numbers), `AuditTimeline`, `MetricsBar`, `Pager`, `KeyDialog`.

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const baseUrl = process.argv[2] || process.env.BASE_URL || 'http://localhost:4000';
+const baseUrl = process.argv.slice(2).find((arg) => !arg.startsWith('--')) || process.env.BASE_URL || 'http://localhost:4000';
 const chromeCandidates = [
   process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -122,19 +122,45 @@ async function open(url, { width = 1440, height = 1100, mobile = false } = {}) {
   await send('Page.navigate', { url });
   await sleep(3500);
   const evaluation = await send('Runtime.evaluate', {
-    expression: `({
-      title: document.title,
-      text: document.body.innerText.slice(0, 4000),
-      cards: document.querySelectorAll('article').length,
-      mainLength: (document.querySelector('main')?.innerText || '').length
-    })`,
+    expression: `(() => {
+      const h1 = document.querySelector('h1');
+      const bodyText = document.body.innerText;
+      const cta = document.querySelector('a[href="#quickstart"]');
+      const hashLinks = [...document.querySelectorAll('a[href^="#"]')]
+        .map((a) => a.getAttribute('href'))
+        .filter((href) => href && href !== '#/' && !href.startsWith('#/'));
+      const missingAnchors = hashLinks.filter((href) => !document.getElementById(href.slice(1)));
+      return {
+        title: document.title,
+        text: bodyText.slice(0, 4000),
+        cards: document.querySelectorAll('article').length,
+        mainLength: (document.querySelector('main')?.innerText || '').length,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        h1Font: h1 ? getComputedStyle(h1).fontFamily : null,
+        h1Size: h1 ? getComputedStyle(h1).fontSize : null,
+        emDash: (bodyText.match(/—/g) || []).length,
+        ctaRadius: cta ? getComputedStyle(cta).borderRadius : null,
+        missingAnchors: [...new Set(missingAnchors)],
+        legalLinks: [...document.querySelectorAll('footer a')].map((a) => a.getAttribute('href')).slice(0, 6),
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+        bodyBg: getComputedStyle(document.body).backgroundColor,
+      };
+    })()`,
     returnByValue: true,
   });
   return evaluation.result.value;
 }
 
-async function screenshot(name) {
-  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+async function screenshot(name, { full = false } = {}) {
+  const params = { format: 'png' };
+  if (full) {
+    const metrics = await send('Page.getLayoutMetrics');
+    const size = metrics.cssContentSize || metrics.contentSize;
+    params.clip = { x: 0, y: 0, width: Math.ceil(size.width), height: Math.ceil(size.height), scale: 1 };
+    params.captureBeyondViewport = true;
+  }
+  const { data } = await send('Page.captureScreenshot', params);
   const file = path.join(outDir, name);
   fs.writeFileSync(file, Buffer.from(data, 'base64'));
   return file;
@@ -143,9 +169,56 @@ async function screenshot(name) {
 const tasks = await (await fetch(`${baseUrl}/api/tasks?limit=1&status=pending`)).json();
 const taskId = tasks?.data?.[0]?.id;
 
+if (process.argv.includes('--audit')) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
+    await open(`${baseUrl}/`, { width, height: 900 });
+    const probe = await send('Runtime.evaluate', {
+      expression: `(() => {
+        const clipped = (el) => {
+          for (let node = el.parentElement; node; node = node.parentElement) {
+            if (getComputedStyle(node).overflowX !== 'visible') return true;
+          }
+          return false;
+        };
+        const out = [];
+        for (const el of document.querySelectorAll('body *')) {
+          const rect = el.getBoundingClientRect();
+          if (getComputedStyle(el).position === 'fixed' || rect.width === 0) continue;
+          if (rect.right > window.innerWidth + 1 && !clipped(el)) {
+            out.push({
+              tag: el.tagName.toLowerCase(),
+              cls: String(el.className).slice(0, 70),
+              right: Math.round(rect.right),
+            });
+          }
+        }
+        return { innerWidth: window.innerWidth, scrollWidth: document.documentElement.scrollWidth, out: out.slice(0, 10) };
+      })()`,
+      returnByValue: true,
+    });
+    const value = probe.result.value;
+    console.log(`\n[audit ${width}px] inner=${value.innerWidth} scroll=${value.scrollWidth} offenders=${value.out.length}`);
+    for (const item of value.out) {
+      console.log(`  ${item.tag}.${item.cls} | right=${item.right}`);
+    }
+  }
+  socket.close();
+  chrome.kill();
+  await sleep(600);
+  try {
+    fs.rmSync(userDataDir, { recursive: true, force: true });
+  } catch {
+    /* disposable temp dir */
+  }
+  process.exit(0);
+}
+
 const results = [];
 try {
-  const dashboard = await open(`${baseUrl}/`);
+  const landing = await open(`${baseUrl}/`, { height: 1000 });
+  results.push({ name: 'landing', ...landing, file: await screenshot('landing-desktop.png', { full: true }) });
+
+  const dashboard = await open(`${baseUrl}/#/queue`);
   results.push({ name: 'dashboard', ...dashboard, file: await screenshot('dashboard-desktop.png') });
 
   const audit = await open(`${baseUrl}/#/audit`);
@@ -156,12 +229,19 @@ try {
     results.push({ name: 'task-detail', ...detail, file: await screenshot('task-detail-desktop.png') });
   }
 
-  const mobile = await open(`${baseUrl}/`, { width: 390, height: 844, mobile: true });
+  const landingMobile = await open(`${baseUrl}/`, { width: 390, height: 844, mobile: true });
+  results.push({ name: 'landing-mobile', ...landingMobile, file: await screenshot('landing-mobile.png', { full: true }) });
+
+  const mobile = await open(`${baseUrl}/#/queue`, { width: 390, height: 844, mobile: true });
   results.push({ name: 'dashboard-mobile', ...mobile, file: await screenshot('dashboard-mobile.png') });
 } finally {
   for (const result of results) {
     console.log(`\n[${result.name}] ${result.title} | cards=${result.cards} | main=${result.mainLength} chars`);
     console.log(result.text.replace(/\n+/g, ' | ').slice(0, 700));
+    console.log(`layout: ${result.innerWidth}px viewport, ${result.scrollWidth}px content, h1 ${result.h1Font || 'n/a'} ${result.h1Size || ''}`);
+    console.log(
+      `checks: em-dashes=${result.emDash} | cta-radius=${result.ctaRadius || 'n/a'} | missing-anchors=${result.missingAnchors?.length ? result.missingAnchors.join(',') : 'none'} | legal=${(result.legalLinks || []).join(',') || 'none'} | scheme=${result.scheme} | bg=${result.bodyBg}`
+    );
     console.log(`saved ${result.file}`);
   }
   if (consoleErrors.length) {

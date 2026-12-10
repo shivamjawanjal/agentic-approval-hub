@@ -139,7 +139,7 @@ export function TaskDetailPage({ taskId }: { taskId: string }) {
         <ErrorBanner message={error ?? "Task not found"} onRetry={() => void load()} />
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/queue")}
           className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[12px] text-muted transition hover:text-ink"
         >
           <ArrowLeft className="size-3.5" /> Back to queue
@@ -156,7 +156,7 @@ export function TaskDetailPage({ taskId }: { taskId: string }) {
     <div className="space-y-4">
       <button
         type="button"
-        onClick={() => navigate("/")}
+        onClick={() => navigate("/queue")}
         className="focus-ring inline-flex items-center gap-1.5 text-[11.5px] font-medium text-faint transition hover:text-ink"
       >
         <ArrowLeft className="size-3.5" /> Approval queue

@@ -1,16 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { History, Inbox, ShieldCheck } from "lucide-react";
 import { navigate, useRoute } from "./lib/router";
 import { DashboardPage } from "./pages/DashboardPage";
 import { TaskDetailPage } from "./pages/TaskDetailPage";
 import { AuditPage } from "./pages/AuditPage";
+import { LandingPage } from "./pages/LandingPage";
 import { KeyDialog } from "./components/Overlays";
+
+const LANDING_TITLE = "Approval Hub: a human check for local AI coding agents";
+
+function routeTitle(name: string) {
+  if (name === "dashboard") return "Approval queue · Approval Hub";
+  if (name === "task") return "Task review · Approval Hub";
+  if (name === "audit") return "Audit trail · Approval Hub";
+  return LANDING_TITLE;
+}
 
 function Logo() {
   return (
     <button
       type="button"
-      onClick={() => navigate("/")}
+      onClick={() => navigate("/queue")}
       className="focus-ring flex items-center gap-2.5 rounded-lg text-left"
     >
       <span className="grid size-9 place-items-center rounded-xl border border-accent/30 bg-accent/10 text-accent shadow-[0_0_24px_-12px_rgba(245,181,63,0.8)]">
@@ -30,6 +40,12 @@ export default function App() {
   const queueActive = route.name === "dashboard" || route.name === "task";
   const auditActive = route.name === "audit";
 
+  useEffect(() => {
+    document.title = routeTitle(route.name);
+  }, [route.name]);
+
+  if (route.name === "landing") return <LandingPage />;
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/80 backdrop-blur-xl">
@@ -37,7 +53,7 @@ export default function App() {
           <Logo />
 
           <nav className="ml-4 hidden items-center gap-1 sm:flex" aria-label="Sections">
-            <NavLink active={queueActive} onClick={() => navigate("/")} icon={Inbox} label="Queue" />
+            <NavLink active={queueActive} onClick={() => navigate("/queue")} icon={Inbox} label="Queue" />
             <NavLink active={auditActive} onClick={() => navigate("/audit")} icon={History} label="Audit trail" />
           </nav>
 
@@ -79,7 +95,7 @@ export default function App() {
         <div className="grid grid-cols-2">
           <button
             type="button"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/queue")}
             className={`flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium transition ${
               queueActive ? "text-accent" : "text-faint"
             }`}

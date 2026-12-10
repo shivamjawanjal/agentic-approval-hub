@@ -92,7 +92,7 @@ export function AuditPage() {
           </div>
           <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Audit trail</h1>
           <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-muted">
-            Every state change is hash-chained to the previous entry. Rows cannot be updated or deleted — not even with
+            Every state change is hash-chained to the previous entry. Rows cannot be updated or deleted, not even with
             raw SQL.
           </p>
         </div>
@@ -119,7 +119,7 @@ export function AuditPage() {
           <span className="text-[11.5px] opacity-80">
             {chain.valid
               ? `${chain.checked} entries linked by SHA-256`
-              : `broken at entry #${chain.brokenAtId ?? "unknown"} — investigate immediately`}
+              : `broken at entry #${chain.brokenAtId ?? "unknown"}: investigate immediately`}
           </span>
           {chain.head ? <span className="mono ml-auto text-[10px] opacity-70">head {shortId(chain.head)}</span> : null}
         </div>

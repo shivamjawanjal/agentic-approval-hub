@@ -16,17 +16,41 @@
   --color-warn: #fbbf24;
   --color-info: #60a5fa;
 
+  /* marketing surface: warm paper, graphite ink, burnt amber */
+  --color-paper: #f7f4ed;
+  --color-paper-2: #f1ecdf;
+  --color-paper-3: #e9e2d2;
+  --color-ink-deep: #15171b;
+  --color-ink-2: #3c424a;
+  --color-muted-deep: #5b6169;
+  --color-rule: #d7cfbf;
+  --color-rule-strong: #bcb2a0;
+  --color-accent-deep: #9c4708;
+  --color-accent-soft: #f4e4cf;
+
+  /* dark product surfaces used by the UI mock */
+  --color-night: #0d1117;
+  --color-night-2: #131a23;
+  --color-night-3: #18212c;
+  --color-night-line: #253041;
+  --color-night-ink: #e7ecf3;
+  --color-night-muted: #98a5b5;
+
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 
   --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.02), 0 24px 48px -30px rgba(0, 0, 0, 0.9);
   --shadow-glow: 0 0 0 1px rgba(245, 181, 63, 0.18), 0 18px 60px -30px rgba(245, 181, 63, 0.35);
+  --shadow-lift: 0 1px 2px rgba(21, 23, 27, 0.05), 0 20px 44px -30px rgba(21, 23, 27, 0.45);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
@@ -127,6 +151,65 @@
     border-radius: 999px;
     background: var(--color-accent);
   }
+
+  /* landing page: fine drafting grid on warm paper, no glow or gradient blobs */
+  .paper-grid {
+    background-image:
+      linear-gradient(to right, rgba(21, 23, 27, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(21, 23, 27, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .paper-grid-fade {
+    mask-image: linear-gradient(to bottom, black, transparent 78%);
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent-deep);
+  }
+
+  .kicker::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  .landing-rule {
+    border-top: 1px solid var(--color-rule);
+  }
+}
+
+/* the landing page is a light document; drop the console surface behind it */
+html:has(body.landing-surface) {
+  color-scheme: light;
+}
+
+body.landing-surface {
+  color-scheme: light;
+  background-color: var(--color-paper);
+  background-image: none;
+}
+
+body.landing-surface::before {
+  display: none;
+}
+
+body.landing-surface ::selection {
+  background: rgba(156, 71, 8, 0.18);
+}
+
+body.landing-surface::-webkit-scrollbar-thumb {
+  background: #cfc6b4;
+  border-color: var(--color-paper);
 }
 
 @media (prefers-reduced-motion: reduce) {

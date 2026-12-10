@@ -64,8 +64,10 @@ agentic-approval-hub/
 │   │   └── set-telegram-webhook.js
 │   └── tests/approval-hub.test.js  # the 12 required cases
 ├── frontend/
+│   ├── public/                     # favicon + privacy.html / terms.html (served at the root)
 │   └── src/
-│       ├── pages/                  # Dashboard, TaskDetail, Audit
+│       ├── landing/                # marketing primitives + product UI mocks
+│       ├── pages/                  # Landing, Dashboard, TaskDetail, Audit
 │       ├── components/             # DiffViewer, TaskCard, DecisionBar, MetricsBar, AuditTimeline…
 │       └── lib/                    # typed API client, router, formatters
 ├── docs/
@@ -95,31 +97,40 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-Open <http://localhost:5173>. You should see one high-risk task waiting, plus approved / rejected / completed
+Open <http://localhost:5173> for the landing page, or jump straight to the console at
+<http://localhost:5173/#/queue>. You should see one high-risk task waiting, plus approved / rejected / completed
 history, live metrics, and a verified audit chain.
 
 ### Screenshots (captured from the demo database)
 
-| Queue | Task detail |
+| Landing | Queue |
 | --- | --- |
-| ![Approval queue](docs/screenshots/dashboard-desktop.png) | ![Task detail with AI brief](docs/screenshots/task-detail-desktop.png) |
+| ![Landing page](docs/screenshots/landing-desktop.png) | ![Approval queue](docs/screenshots/dashboard-desktop.png) |
 
-| Audit ledger | Mobile |
+| Task detail | Audit ledger |
 | --- | --- |
-| ![Hash-chained audit trail](docs/screenshots/audit-desktop.png) | ![Mobile queue](docs/screenshots/dashboard-mobile.png) |
+| ![Task detail with AI brief](docs/screenshots/task-detail-desktop.png) | ![Hash-chained audit trail](docs/screenshots/audit-desktop.png) |
+
+| Landing, mobile | Queue, mobile |
+| --- | --- |
+| ![Landing page on a phone](docs/screenshots/landing-mobile.png) | ![Mobile queue](docs/screenshots/dashboard-mobile.png) |
 
 Regenerate them with the API running:
 
 ```bash
 node scripts/capture-screenshots.mjs
+# optional: horizontal-overflow check at 320 / 360 / 390 / 768 / 1024 / 1440
+node scripts/capture-screenshots.mjs --audit
 ```
 
 ### Single-process mode
 
 ```bash
 npm run build       # builds frontend/dist
-npm start           # Express serves both the API and the built console on :4000
+npm start           # Express serves the API, the landing page and the console on :4000
 ```
+
+Then open <http://localhost:4000> for the landing page and <http://localhost:4000/#/queue> for the console.
 
 ### See the loop end-to-end
 
